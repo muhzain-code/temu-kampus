@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "pengganti_foto.html" import pengganti_foto %}
+{% block judul %}Daftar barang{% endblock %}
+
+{% block isi %}
+<h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Barang hilang dan temuan</h1>
+<p class="mt-1 text-gray-600">Cari barangmu di daftar ini. Kalau belum ada, laporkan lewat tombol <strong>Posting barang</strong>.</p>
+
+<form id="saringan" class="panel mt-6 space-y-3 p-4">
+  <input type="search" name="cari" aria-label="Cari barang" class="isian py-3" placeholder="Cari nama barang atau lokasi" autocomplete="off">
+
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="flex rounded-lg bg-gray-100 p-1" role="radiogroup" aria-label="Jenis">
+      <label class="relative"><input class="peer sr-only" type="radio" name="jenis" value="" checked><span class="segmen">Semua</span></label>
+      {% for jenis in daftar_jenis %}
+      <label class="relative"><input class="peer sr-only" type="radio" name="jenis" value="{{ jenis }}"><span class="segmen">{{ jenis|capitalize }}</span></label>
+      {% endfor %}
+    </div>
+    <select name="kategori" aria-label="Kategori" class="isian w-auto py-2 text-sm">
+      <option value="">Semua kategori</option>
+      {% for kategori in daftar_kategori %}<option value="{{ kategori }}">{{ kategori }}</option>{% endfor %}
+    </select>
+    <select name="status" aria-label="Status" class="isian w-auto py-2 text-sm">
+      <option value="aktif">Masih aktif</option>
+      <option value="selesai">Sudah selesai</option>
+    </select>
+  </div>
+</form>
+
+<p id="jumlah" class="mb-3 mt-6 min-h-5 text-sm font-medium text-gray-600"></p>
+
+<!-- Empat keadaan: memuat, gagal, kosong, berisi -->
+<div id="memuat" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
+  <span class="sr-only">Memuat postingan...</span>
+  {% for _ in range(3) %}
+  <div class="panel overflow-hidden motion-safe:animate-pulse">
+    <div class="aspect-[4/3] bg-gray-200"></div>
+    <div class="space-y-3 p-4">
+      <div class="h-4 w-1/3 rounded bg-gray-200"></div>
+      <div class="h-5 w-3/4 rounded bg-gray-200"></div>
+      <div class="h-4 w-1/2 rounded bg-gray-200"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div id="gagal" class="rounded-xl border border-red-200 bg-red-50 p-5" role="alert" hidden>
+  <p id="pesan-daftar" class="font-semibold text-red-700"></p>
+  <button id="tombol-ulang" type="button" class="tombol tombol-bahaya-garis mt-3">Coba lagi</button>
+</div>
+
+<div id="kosong" class="panel px-6 py-10 text-center" hidden>
+  <h2 id="judul-kosong" class="text-lg font-bold text-gray-900"></h2>
+  <p id="isi-kosong" class="mt-1 text-gray-600"></p>
+  <a href="{{ url_for('halaman_posting') }}" class="tombol tombol-utama mt-5">Posting barang</a>
+</div>
+
+<div id="daftar" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+<!-- Cetakan satu kartu, digandakan oleh script.js -->
+<template id="cetakan-kartu">
+  <a class="kartu">
+    <div class="bingkai-foto relative aspect-[4/3] bg-gray-100">
+      <img alt="" hidden class="size-full object-cover">
+      {{ pengganti_foto() }}
+    </div>
+    <div class="flex flex-1 flex-col gap-1 p-4">
+      <p class="flex items-center gap-2">
+        <span class="lencana"></span>
+        <span class="kategori text-sm text-gray-500"></span>
+      </p>
+      <h3 class="line-clamp-2 text-lg font-bold leading-snug text-gray-900 [overflow-wrap:anywhere]"></h3>
+      <p class="lokasi truncate text-sm text-gray-700"></p>
+      <p class="tanggal text-sm text-gray-500"></p>
+    </div>
+  </a>
+</template>
+{% endblock %}

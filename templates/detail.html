@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "pengganti_foto.html" import pengganti_foto %}
+{% block judul %}Detail barang{% endblock %}
+
+{% block isi %}
+<div id="detail" data-id="{{ nomor }}">
+  <a href="{{ url_for('halaman_daftar') }}" class="text-sm font-semibold text-utama-700 hover:underline">&larr; Kembali ke daftar</a>
+
+  <div id="pesan-gagal" class="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 font-medium text-red-700" role="alert" hidden></div>
+  <div id="pesan-berhasil" class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 font-medium text-emerald-800" role="status" hidden></div>
+
+  <div id="memuat" class="mt-4 grid gap-6 lg:grid-cols-5" role="status">
+    <span class="sr-only">Memuat postingan...</span>
+    <div class="aspect-[4/3] rounded-xl bg-gray-200 motion-safe:animate-pulse lg:col-span-3"></div>
+    <div class="space-y-4 lg:col-span-2">
+      <div class="h-5 w-1/4 rounded bg-gray-200 motion-safe:animate-pulse"></div>
+      <div class="h-8 w-3/4 rounded bg-gray-200 motion-safe:animate-pulse"></div>
+      <div class="h-24 rounded bg-gray-200 motion-safe:animate-pulse"></div>
+    </div>
+  </div>
+
+  <article id="isi-detail" class="mt-4 grid items-start gap-6 lg:grid-cols-5" hidden>
+    <div class="lg:col-span-3">
+      <div id="bingkai-foto" class="relative aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+        <img id="foto" alt="Foto barang" hidden class="size-full object-contain">
+        {{ pengganti_foto() }}
+      </div>
+
+      <div id="aksi-foto-privat" class="mt-3 flex flex-col gap-3 rounded-lg bg-utama-50 p-4 sm:flex-row sm:items-center sm:justify-between" hidden>
+        <p class="text-sm text-utama-800">Foto ini privat. Hanya bisa dibuka dengan kode rahasia.</p>
+        <button id="tombol-foto-privat" type="button" class="tombol tombol-utama shrink-0">Buka foto privat</button>
+      </div>
+      <p id="info-foto-privat" class="mt-3 text-sm text-gray-600" hidden>
+        <span id="masa-berlaku"></span>
+        <a id="tautan-foto" target="_blank" rel="noopener" class="font-semibold text-utama-700 hover:underline">Buka di tab baru</a>
+      </p>
+    </div>
+
+    <div class="panel p-5 sm:p-6 lg:col-span-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="lencana-jenis" class="lencana"></span>
+        <span id="lencana-selesai" class="lencana lencana-selesai" hidden>Selesai</span>
+        <span id="kategori" class="text-sm text-gray-500"></span>
+      </div>
+      <h1 id="nama-barang" class="mt-3 text-2xl font-bold leading-tight text-gray-900 [overflow-wrap:anywhere]"></h1>
+
+      <dl class="mt-5 space-y-4">
+        <div><dt class="text-sm text-gray-500">Lokasi</dt><dd id="lokasi" class="font-medium text-gray-900 [overflow-wrap:anywhere]"></dd></div>
+        <div><dt class="text-sm text-gray-500">Tanggal</dt><dd id="tanggal" class="font-medium text-gray-900"></dd></div>
+        <div><dt class="text-sm text-gray-500">Deskripsi</dt><dd id="deskripsi" class="whitespace-pre-line text-gray-800 [overflow-wrap:anywhere]"></dd></div>
+      </dl>
+
+      <div class="mt-5 rounded-lg border border-utama-200 bg-utama-50 p-4">
+        <p class="text-sm font-semibold text-utama-700">Hubungi</p>
+        <p id="kontak" class="mt-0.5 text-lg font-bold text-utama-800 [overflow-wrap:anywhere]"></p>
+      </div>
+
+      <div class="mt-5 border-t border-gray-200 pt-5">
+        <p class="text-sm text-gray-500">Pemilik postingan? Pakai kode rahasia untuk mengelolanya.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="tombol-selesai" type="button" class="tombol tombol-garis">Tandai selesai</button>
+          <button id="tombol-hapus" type="button" class="tombol tombol-bahaya-garis">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Satu jendela kecil dipakai untuk ketiga tindakan yang butuh kode -->
+  <dialog id="dialog-kode" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl p-0 shadow-xl backdrop:bg-gray-900/50">
+    <form id="form-kode" class="p-6">
+      <h2 id="judul-dialog" class="text-xl font-bold text-gray-900"></h2>
+      <p id="penjelasan-dialog" class="mt-1 text-sm text-gray-600"></p>
+      <label for="masukan-kode" class="judul-isian mt-5">Kode rahasia</label>
+      <input id="masukan-kode" class="isian text-center font-mono text-xl uppercase tracking-widest" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" required>
+      <p id="gagal-dialog" class="mt-2 text-sm font-medium text-red-600" role="alert" hidden></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="tombol-batal" type="button" class="tombol tombol-garis">Batal</button>
+        <button id="tombol-kirim-kode" type="submit" class="tombol"></button>
+      </div>
+    </form>
+  </dialog>
+</div>
+{% endblock %}

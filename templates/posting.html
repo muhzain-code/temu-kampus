@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block judul %}Posting barang{% endblock %}
+
+{% block isi %}
+<div class="mx-auto max-w-2xl">
+  <a href="{{ url_for('halaman_daftar') }}" class="text-sm font-semibold text-utama-700 hover:underline">&larr; Kembali ke daftar</a>
+
+  <section id="bagian-form" class="mt-4">
+    <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Posting barang</h1>
+    <p class="mt-1 text-gray-600">Isi data sejelas mungkin supaya barangnya mudah dikenali.</p>
+
+    <div id="pesan-gagal" class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700" role="alert" hidden></div>
+
+    <form id="form-posting" class="panel mt-5 space-y-5 p-5 sm:p-6" data-batas-foto="{{ batas_foto }}" data-kategori-privat="{{ kategori_privat|join(',') }}">
+      <fieldset>
+        <legend class="judul-isian">Jenis postingan</legend>
+        {% set keterangan = {"hilang": "Saya kehilangan barang ini", "temuan": "Saya menemukan barang ini"} %}
+        <div class="grid gap-3 sm:grid-cols-2">
+          {% for jenis in daftar_jenis %}
+          <label class="relative">
+            <input class="peer sr-only" type="radio" name="jenis" value="{{ jenis }}" {% if loop.first %}checked{% endif %}>
+            <span class="pilihan-jenis">
+              <span class="block font-bold text-gray-900">Barang {{ jenis }}</span>
+              <span class="block text-sm text-gray-600">{{ keterangan.get(jenis, "") }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="judul-isian" for="nama_barang">Nama barang</label>
+        <input class="isian" id="nama_barang" name="nama_barang" maxlength="{{ batas_panjang.nama_barang }}" placeholder="Contoh: Dompet kulit cokelat" required>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="judul-isian" for="kategori">Kategori</label>
+          <select class="isian" id="kategori" name="kategori" required>
+            <option value="">Pilih kategori</option>
+            {% for kategori in daftar_kategori %}<option value="{{ kategori }}">{{ kategori }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="judul-isian" for="tanggal">Tanggal</label>
+          <input class="isian" type="date" id="tanggal" name="tanggal" required>
+        </div>
+      </div>
+
+      <div>
+        <label class="judul-isian" for="lokasi">Lokasi hilang atau ditemukan</label>
+        <input class="isian" id="lokasi" name="lokasi" maxlength="{{ batas_panjang.lokasi }}" placeholder="Contoh: Perpustakaan lantai 2" required>
+      </div>
+
+      <div>
+        <label class="judul-isian" for="deskripsi">Deskripsi</label>
+        <textarea class="isian" id="deskripsi" name="deskripsi" rows="4" maxlength="{{ batas_panjang.deskripsi }}" placeholder="Ciri-ciri barang: warna, merek, stiker, atau isinya" required></textarea>
+      </div>
+
+      <div>
+        <label class="judul-isian" for="kontak">Kontak yang bisa dihubungi</label>
+        <input class="isian" id="kontak" name="kontak" maxlength="{{ batas_panjang.kontak }}" placeholder="Contoh: WA 0812-3456-7890" required>
+      </div>
+
+      <div>
+        <span class="judul-isian">Foto</span>
+        <label for="foto" class="flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-6 text-center transition hover:border-utama-600 hover:bg-utama-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-utama-600">
+          <img id="pratinjau" alt="Pratinjau foto" hidden class="mb-2 max-h-48 rounded-lg object-contain">
+          <span class="font-semibold text-utama-700">Pilih foto dari perangkat</span>
+          <span class="text-sm text-gray-500">JPG atau PNG, maksimal {{ batas_foto // 1024 // 1024 }} MB. Wajib untuk barang temuan.</span>
+          <span id="nama-berkas" class="text-sm font-semibold text-gray-700"></span>
+          <input class="sr-only" type="file" id="foto" name="foto" accept="image/jpeg,image/png">
+        </label>
+        <label class="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3">
+          <input class="mt-0.5 size-4 accent-utama-600" type="checkbox" id="foto_privat" name="foto_privat" value="ya">
+          <span class="text-sm">
+            <span class="block font-semibold text-gray-800">Sembunyikan foto dari publik</span>
+            <span class="block text-gray-600">Foto hanya bisa dibuka dengan kode rahasia.</span>
+          </span>
+        </label>
+        <p id="saran-privat" class="mt-2 rounded-lg bg-emas-50 p-3 text-sm text-emas-800" hidden>
+          Dompet dan dokumen biasanya memuat data pribadi, jadi foto disembunyikan secara otomatis. Hilangkan centang kalau ingin foto tampil untuk semua orang.
+        </p>
+      </div>
+
+      <div>
+        <button type="submit" class="tombol tombol-utama w-full py-3 text-base">Kirim postingan</button>
+        <p class="mt-3 text-center text-sm text-gray-500">Setelah terkirim, kamu mendapat kode rahasia untuk menandai selesai atau menghapus postingan.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- Muncul setelah berhasil. Kode hanya ditampilkan di sini, satu kali. -->
+  <section id="bagian-kode" class="panel mt-4 p-6 text-center sm:p-8" hidden>
+    <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Postingan terkirim</h1>
+    <p class="mt-2 text-gray-600">Ini kode rahasiamu. Kode dipakai untuk menandai selesai, menghapus, atau membuka foto privat.</p>
+
+    <p id="kode" class="mx-auto my-6 w-fit select-all rounded-xl bg-utama-800 px-6 py-4 font-mono text-3xl font-bold tracking-[.2em] text-white sm:text-4xl"></p>
+
+    <p class="mx-auto max-w-md rounded-lg bg-emas-50 p-4 text-sm text-emas-800">
+      <strong>Simpan sekarang.</strong> Kode hanya tampil sekali dan tidak bisa dilihat lagi. Tanpa kode, postingan tidak bisa diubah.
+    </p>
+
+    <button id="tombol-salin" type="button" class="tombol tombol-utama mt-5 px-6 py-3 text-base">Salin kode</button>
+    <p id="info-salin" class="mt-2 min-h-5 text-sm text-gray-600" role="status"></p>
+
+    <div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row">
+      <a id="tautan-postingan" class="tombol tombol-garis">Lihat postingan</a>
+      <a href="{{ url_for('halaman_daftar') }}" class="tombol tombol-garis">Kembali ke daftar</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

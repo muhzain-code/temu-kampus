@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}{% endblock %} - TemuKampus</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind versi browser: cukup satu baris ini, tanpa proses build -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"></script>
+
+  <!-- ==== TEMA: warna dan huruf ada di sini. Ubah tampilan dari bagian ini. ====
+       Warna diambil dari logo Universitas Nurul Jadid. -->
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --color-latar: #F6F6F8;
+      --color-utama-50: #F1F0FC;     /* biru logo, dari paling muda */
+      --color-utama-100: #E8E7F8;
+      --color-utama-200: #D2D0F2;
+      --color-utama-600: #0C048C;    /* biru utama: tombol, tautan */
+      --color-utama-700: #09036E;
+      --color-utama-800: #070258;
+      --color-emas-50: #FDF8E6;      /* emas logo: garis header dan peringatan */
+      --color-emas-100: #FBF1D5;
+      --color-emas-500: #D4A41C;
+      --color-emas-800: #7A5A00;
+    }
+
+    /* ==== KOMPONEN: gaya yang dipakai berulang, diberi nama supaya HTML tetap pendek ==== */
+    @layer components {
+      .tombol { @apply inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-utama-600 disabled:cursor-not-allowed disabled:opacity-60; }
+      .tombol-utama { @apply bg-utama-600 text-white hover:bg-utama-700; }
+      .tombol-garis { @apply border border-gray-300 bg-white text-gray-700 hover:border-utama-600 hover:text-utama-700; }
+      .tombol-bahaya { @apply bg-red-600 text-white hover:bg-red-700; }
+      .tombol-bahaya-garis { @apply border border-red-200 bg-white text-red-600 hover:bg-red-50; }
+      .tombol-terang { @apply bg-white text-utama-700 hover:bg-utama-50; }
+
+      .isian { @apply block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-utama-600 focus:ring-2 focus:ring-utama-600/20 focus:outline-none; }
+      .judul-isian { @apply mb-1.5 block text-sm font-semibold text-gray-700; }
+
+      .panel { @apply rounded-xl border border-gray-200 bg-white; }
+      .kartu { @apply flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors hover:border-utama-600 focus-visible:outline-2 focus-visible:outline-utama-600; }
+
+      .lencana { @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold; }
+      .lencana-hilang { @apply bg-emas-100 text-emas-800; }
+      .lencana-temuan { @apply bg-utama-100 text-utama-700; }
+      .lencana-selesai { @apply bg-gray-200 text-gray-700; }
+
+      /* Tombol pilih berbentuk label. Inputnya disembunyikan (sr-only peer), labelnya yang tampil. */
+      .segmen { @apply block cursor-pointer rounded-md px-4 py-2 text-sm font-semibold text-gray-600 transition hover:text-gray-900 peer-checked:bg-white peer-checked:text-utama-700 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-utama-600; }
+      .pilihan-jenis { @apply block h-full cursor-pointer rounded-lg border-2 border-gray-200 bg-white p-4 transition hover:border-utama-200 peer-checked:border-utama-600 peer-checked:bg-utama-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-utama-600; }
+    }
+  </style>
+</head>
+<body class="flex min-h-screen flex-col bg-latar font-sans text-gray-800 antialiased">
+  <header class="border-b-2 border-emas-500 bg-utama-700 text-white">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="{{ url_for('halaman_daftar') }}" class="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-white">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Universitas Nurul Jadid" class="size-10 shrink-0">
+        <span class="leading-tight">
+          <span class="block text-lg font-bold">TemuKampus</span>
+          <span class="block text-xs text-white/75">Universitas Nurul Jadid</span>
+        </span>
+      </a>
+      <a href="{{ url_for('halaman_posting') }}" class="tombol tombol-terang">Posting barang</a>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-gray-200 bg-white">
+    <p class="mx-auto max-w-5xl px-4 py-5 text-sm text-gray-500 sm:px-6">TemuKampus, Universitas Nurul Jadid. Proyek mata kuliah Cloud Computing, bukan layanan resmi universitas.</p>
+  </footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
